@@ -4,24 +4,53 @@
   "package_version": "1.2.3",
   "source_sha": "dddddddddddddddddddddddddddddddddddddddd",
   "package": {
-    "endpoint": "https://upload.pypi.org/legacy/",
-    "artifacts": [
+    "destinations": [
       {
-        "filename": "traefik_certificate_exporter-1.2.3-py3-none-any.whl",
-        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "remote_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "status": "published"
+        "name": "forge",
+        "endpoint": null,
+        "outcome": "absent-by-host",
+        "artifacts": []
       },
       {
-        "filename": "traefik_certificate_exporter-1.2.3.tar.gz",
-        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "remote_sha256": null,
-        "status": "failed"
+        "name": "pypi",
+        "endpoint": "https://upload.pypi.org/legacy/",
+        "outcome": "failed",
+        "artifacts": [
+          {
+            "filename": "traefik_certificate_exporter-1.2.3-py3-none-any.whl",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "remote_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "status": "published"
+          },
+          {
+            "filename": "traefik_certificate_exporter-1.2.3.tar.gz",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "remote_sha256": null,
+            "status": "failed"
+          }
+        ]
       }
     ]
   },
   "oci": {
-    "images": []
+    "images": [
+      {
+        "name": "forge",
+        "registry": "ghcr.io",
+        "repository": "ravensorb/traefik-certificate-exporter",
+        "digest": null,
+        "platforms": [],
+        "outcome": "pending"
+      },
+      {
+        "name": "dockerhub",
+        "registry": "docker.io",
+        "repository": "ravensorb/traefik-certificate-exporter",
+        "digest": null,
+        "platforms": [],
+        "outcome": "disabled"
+      }
+    ]
   },
   "forge_release": {
     "id": null,
@@ -35,7 +64,7 @@
         "alias": "latest",
         "expected_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         "actual_digest": null,
-        "status": "pending"
+        "status": "missing"
       }
     ],
     "git_aliases": [
@@ -52,5 +81,11 @@
       "destination": "package",
       "reason": "sdist upload rejected"
     }
-  ]
+  ],
+  "run": {
+    "server_url": "https://github.com",
+    "repository": "ravensorb/traefik-certificate-exporter",
+    "run_id": "1234567890",
+    "run_attempt": 1
+  }
 }
