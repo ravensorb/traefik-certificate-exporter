@@ -38,15 +38,19 @@ guidelines, developer/operational guides); the architectural review is
 
 - A token or environment variable that is missing is most likely in Infisical, the key
   management system: project `<secret-store-project>` (`<secret-store-project-id>`),
-  environment `prod`. Read it through the process environment
-  (`infisical run --projectId <secret-store-project-id> --env prod --silent -- …`)
+  environment `prod`. This repo reads its publish tokens from its consumer folder
+  `<secret-store-folder>`, which holds references only and already uses the
+  names the pipeline expects (`PUBLISH_PYPI_TOKEN`, `PUBLISH_TESTPYPI_TOKEN`,
+  `PUBLISH_GITEA_TOKEN`, `PUBLISH_DOCKERHUB_TOKEN`; `just act-publish` reads them from there).
+  Read one through the process environment
+  (`infisical run --projectId <secret-store-project-id> --env prod --path <secret-store-folder> --silent -- …`)
   or pipe it to `gh secret set NAME` on stdin; never print, log or write a value.
-- Infisical names differ from the pipeline's: `PYPI_TOKEN` → `PUBLISH_PYPI_TOKEN`,
-  `PYPI_TEST_TOKEN` → `PUBLISH_TESTPYPI_TOKEN`, `DOCKERHUB_TOKEN` → `PUBLISH_DOCKERHUB_TOKEN`,
-  `GITEA_TOKEN` → `PUBLISH_GITEA_TOKEN` (same value as `REGISTRY_PASSWORD`).
+- `PUBLISH_GITEA_TOKEN` has the same value as `REGISTRY_PASSWORD`.
   `GITHUB_TOKEN` is a broad classic PAT for `ravensorb`
   (`repo`, `write:packages`, `delete:packages`, `admin:org`): do not use it as a publish
   token where the workflow's own token works.
 - SSH to the production host (`<service-account>`, renamed from `<service-account>` on 2026-11-28): `SSH_USER` / `SSH_PASSWORD`
-  (Infisical `/agents/infra`), method in
-  `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`.
+  from the consumer folder `<secret-store-folder>` (`infisical run --projectId
+  <secret-store-project-id> --env prod --path <secret-store-folder> --silent -- …`),
+  method in `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`. Docker on the host
+  needs `sudo` for `<service-account>`.

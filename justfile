@@ -72,15 +72,17 @@ act workflow="ci.yaml":
     if [ -e .actrc ] || [ -L .actrc ]; then echo >&2 "act: refusing to run with ./.actrc present (it can pass secrets); remove it"; exit 1; fi
     h="$(mktemp -d)" && x="$(mktemp -d)" && a="$(mktemp -d)" && HOME="$h" XDG_CONFIG_HOME="$x" act --detect-event -W .github/workflows/{{ workflow }} --defaultbranch {{ quote(default_branch) }} --artifact-server-path "$a" -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --secret-file /dev/null --var-file /dev/null -s GITHUB_TOKEN=
 
-# Infisical project `<secret-store-project>`, which holds the publish tokens.
+# Infisical project `<secret-store-project>` (ADR-0008), prod. The CI consumer folder holds only references, under the names this recipe
+# passes to act (secrets organisation D-7), so no renaming happens here.
 infisical_project := "<secret-store-project-id>"
 infisical_env := "prod"
+infisical_path := "<secret-store-folder>"
 
-# Same isolation as `act`, but each named destination gets its token from Infisical, read
-# into this recipe's environment one secret at a time (never argv, never a file) and passed
-# with `-s NAME`. Destinations: pypi (PYPI_TOKEN), testpypi (PYPI_TEST_TOKEN), gitea
-# (GITEA_TOKEN), dockerhub (DOCKERHUB_TOKEN). PyPI and TestPyPI are enabled by their token
-# alone, so a destination that is not named gets no token. The PUBLISH_* variables come from
+# Same isolation as `act`, but each named destination gets its token from the Infisical consumer folder
+# <secret-store-folder>: `infisical run` puts its four PUBLISH_* tokens in act's environment (never argv,
+# never a file) and only the named destinations are passed with `-s NAME`. Destinations: pypi (PUBLISH_PYPI_TOKEN),
+# testpypi (PUBLISH_TESTPYPI_TOKEN), gitea (PUBLISH_GITEA_TOKEN), dockerhub (PUBLISH_DOCKERHUB_TOKEN). PyPI and TestPyPI
+# are enabled by their token alone, so a destination that is not named gets no token. The PUBLISH_* variables come from
 # `vars`, an act var file (NAME=value lines), e.g. PUBLISH_GITEA_USERNAME, _REGISTRY, _IMAGE,
 # _PYPI_URL, PUBLISH_DOCKERHUB_USERNAME, _IMAGE. GITHUB_TOKEN stays empty, so GHCR and the
 # forge release stay disabled under act (ADR-0052).
@@ -93,24 +95,27 @@ act-publish workflow vars destinations:
     vars={{ quote(vars) }}
     if [ ! -f "$vars" ]; then echo >&2 "act-publish: var file '$vars' not found"; exit 1; fi
     secret_args=()
+    names=()
     IFS=',' read -ra dests <<< {{ quote(destinations) }}
     for d in "${dests[@]}"; do
         case "$d" in
-            pypi) from=PYPI_TOKEN; to=PUBLISH_PYPI_TOKEN ;;
-            testpypi) from=PYPI_TEST_TOKEN; to=PUBLISH_TESTPYPI_TOKEN ;;
-            gitea) from=GITEA_TOKEN; to=PUBLISH_GITEA_TOKEN ;;
-            dockerhub) from=DOCKERHUB_TOKEN; to=PUBLISH_DOCKERHUB_TOKEN ;;
+            pypi) to=PUBLISH_PYPI_TOKEN ;;
+            testpypi) to=PUBLISH_TESTPYPI_TOKEN ;;
+            gitea) to=PUBLISH_GITEA_TOKEN ;;
+            dockerhub) to=PUBLISH_DOCKERHUB_TOKEN ;;
             *) echo >&2 "act-publish: unknown destination '$d' (pypi, testpypi, gitea, dockerhub)"; exit 1 ;;
         esac
-        value="$(infisical secrets get "$from" --projectId {{ quote(infisical_project) }} --env {{ quote(infisical_env) }} --plain --silent)"
-        if [ -z "$value" ]; then echo >&2 "act-publish: Infisical secret $from is empty or missing"; exit 1; fi
-        export "$to=$value"
+        names+=("$to")
         secret_args+=(-s "$to")
-        echo "act-publish: $d enabled ($from -> $to)"
+        echo "act-publish: $d enabled ($to)"
     done
-    unset value GITHUB_TOKEN GH_TOKEN
     h="$(mktemp -d)"; x="$(mktemp -d)"; a="$(mktemp -d)"
-    HOME="$h" XDG_CONFIG_HOME="$x" act --detect-event -W .github/workflows/{{ workflow }} --defaultbranch {{ quote(default_branch) }} --artifact-server-path "$a" -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --secret-file /dev/null --var-file "$vars" -s GITHUB_TOKEN= "${secret_args[@]}"
+    # The checks and act run inside one `infisical run`; infisical's own variables and the ambient GitHub tokens never reach act.
+    infisical run --projectId {{ quote(infisical_project) }} --env {{ quote(infisical_env) }} --path {{ quote(infisical_path) }} --silent -- \
+        env -u GITHUB_TOKEN -u GH_TOKEN HOME="$h" XDG_CONFIG_HOME="$x" \
+        bash -c 'for n in "${@:2:$1}"; do [ -n "${!n:-}" ] || { echo >&2 "act-publish: Infisical secret $n is empty or missing"; exit 1; }; done; shift "$(( $1 + 1 ))"; exec "$@"' bash \
+        "${#names[@]}" "${names[@]}" \
+        act --detect-event -W .github/workflows/{{ workflow }} --defaultbranch {{ quote(default_branch) }} --artifact-server-path "$a" -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --secret-file /dev/null --var-file "$vars" -s GITHUB_TOKEN= "${secret_args[@]}"
 
 # Creates no commit and pushes no branch.
 # Cut a release: push one annotated tag vX.Y.Z on the default branch's HEAD (AD-15).
