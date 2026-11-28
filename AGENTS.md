@@ -37,16 +37,20 @@ guidelines, developer/operational guides); the architectural review is
 ## Secrets and tokens
 
 - A token or environment variable that is missing is most likely in Infisical, the key
-  management system: project `home-lab-discovery` (`45365f20-36e8-4d4d-87f3-1554c5ae0615`),
-  environment `prod`. Read it through the process environment
-  (`infisical run --projectId 45365f20-36e8-4d4d-87f3-1554c5ae0615 --env prod --silent -- …`)
+  management system: project `home-lab` (`7ca0e01b-28f6-4a61-b901-5fe834e1661a`),
+  environment `prod`. This repo reads its publish tokens from its consumer folder
+  `/ci/act/traefik-certificate-exporter`, which holds references only and already uses the
+  names the pipeline expects (`PUBLISH_PYPI_TOKEN`, `PUBLISH_TESTPYPI_TOKEN`,
+  `PUBLISH_GITEA_TOKEN`, `PUBLISH_DOCKERHUB_TOKEN`; `just act-publish` reads them from there).
+  Read one through the process environment
+  (`infisical run --projectId 7ca0e01b-28f6-4a61-b901-5fe834e1661a --env prod --path /ci/act/traefik-certificate-exporter --silent -- …`)
   or pipe it to `gh secret set NAME` on stdin; never print, log or write a value.
-- Infisical names differ from the pipeline's: `PYPI_TOKEN` → `PUBLISH_PYPI_TOKEN`,
-  `PYPI_TEST_TOKEN` → `PUBLISH_TESTPYPI_TOKEN`, `DOCKERHUB_TOKEN` → `PUBLISH_DOCKERHUB_TOKEN`,
-  `GITEA_TOKEN` → `PUBLISH_GITEA_TOKEN` (same value as `REGISTRY_PASSWORD`).
+- `PUBLISH_GITEA_TOKEN` has the same value as `REGISTRY_PASSWORD`.
   `GITHUB_TOKEN` is a broad classic PAT for `ravensorb`
   (`repo`, `write:packages`, `delete:packages`, `admin:org`): do not use it as a publish
   token where the workflow's own token works.
 - SSH to the production host (`svc.agent`, renamed from `svc.claude` on 2026-11-28): `AGENT_AD_USER` / `AGENT_AD_PASSWORD`
-  (Infisical `/agents/infra`), method in
-  `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`.
+  from the consumer folder `/agents/infra/docker-host-ssh` (`infisical run --projectId
+  7ca0e01b-28f6-4a61-b901-5fe834e1661a --env prod --path /agents/infra/docker-host-ssh --silent -- …`),
+  method in `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`. Docker on the host
+  needs `sudo` for `svc.agent`.
