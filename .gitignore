@@ -15,3 +15,7 @@ _bmad/memory/
 .poetry/
 # Poetry is the single dependency and lock source (ADR-0001); a uv lock is never committed.
 uv.lock
+# Maintainer-local agent instructions (private infrastructure notes); the public ones are
+# AGENTS.md and CLAUDE.md. The no-private-infrastructure pre-commit hook checks tracked files.
+AGENTS.local.md
+CLAUDE.local.md

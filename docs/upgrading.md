@@ -431,10 +431,10 @@ placeholders; [ADR-0025](adr/0025-strict-cli-parse-without-import-time-regressio
   [ADR-0046](adr/0046-e014-pipeline-amendments.md)).
 - Dev builds of `main` are tagged `X.Y.Z-dev.N`, `sha-<7>` and `dev`; the package carries
   `X.Y.Z.devN` ([docs/ci/pipeline-walkthrough.md](ci/pipeline-walkthrough.md#versions)).
-- Images: `ghcr.io/ravensorb/traefik-certificate-exporter`,
-  `docker.io/ravensorb/traefik-certificate-exporter` and
-  `gitea.example.com/ravensorb/traefik-certificate-exporter`, built for `amd64` and `arm64`.
-  Packages: PyPI and the Gitea package index (`https://gitea.example.com/api/packages/ravensorb/pypi`).
+- Images: `ghcr.io/ravensorb/traefik-certificate-exporter` and
+  `docker.io/ravensorb/traefik-certificate-exporter`, built for `amd64` and `arm64`.
+  Packages: PyPI. The pipeline can also publish both to a Gitea registry and package index,
+  set by the `PUBLISH_GITEA_*` variables.
 
 ### Where releases come from
 

@@ -36,21 +36,20 @@ guidelines, developer/operational guides); the architectural review is
 
 ## Secrets and tokens
 
-- A token or environment variable that is missing is most likely in Infisical, the key
-  management system: project `<secret-store-project>` (`<secret-store-project-id>`),
-  environment `prod`. This repo reads its publish tokens from its consumer folder
-  `<secret-store-folder>`, which holds references only and already uses the
-  names the pipeline expects (`PUBLISH_PYPI_TOKEN`, `PUBLISH_TESTPYPI_TOKEN`,
-  `PUBLISH_GITEA_TOKEN`, `PUBLISH_DOCKERHUB_TOKEN`; `just act-publish` reads them from there).
-  Read one through the process environment
-  (`infisical run --projectId <secret-store-project-id> --env prod --path <secret-store-folder> --silent -- …`)
-  or pipe it to `gh secret set NAME` on stdin; never print, log or write a value.
-- `PUBLISH_GITEA_TOKEN` has the same value as `REGISTRY_PASSWORD`.
-  `GITHUB_TOKEN` is a broad classic PAT for `ravensorb`
-  (`repo`, `write:packages`, `delete:packages`, `admin:org`): do not use it as a publish
-  token where the workflow's own token works.
-- SSH to the production host (`<service-account>`, renamed from `<service-account>` on 2026-11-28): `SSH_USER` / `SSH_PASSWORD`
-  from the consumer folder `<secret-store-folder>` (`infisical run --projectId
-  <secret-store-project-id> --env prod --path <secret-store-folder> --silent -- …`),
-  method in `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`. Docker on the host
-  needs `sudo` for `<service-account>`.
+- This repository is public. Never commit a credential, a private hostname, an account
+  name or any other detail of a maintainer's own infrastructure — in code, docs, commit
+  messages or these instruction files. The `no-private-infrastructure` pre-commit hook
+  checks every tracked text file for a fixed set of markers; a detail in another form is
+  not caught, so review still matters.
+- Publish tokens reach the pipeline only as secrets or environment variables, never as
+  files or arguments. `just act-publish` needs `PUBLISH_PYPI_TOKEN`,
+  `PUBLISH_TESTPYPI_TOKEN`, `PUBLISH_GITEA_TOKEN` and `PUBLISH_DOCKERHUB_TOKEN` in its
+  environment. `docs/ci/pipeline-walkthrough.md` lists every secret the workflows use.
+  Never print, log or write a value.
+
+## Maintainer-local notes
+
+If `AGENTS.local.md` exists at the repository root, read it too. It holds notes that are
+specific to one maintainer's machine and infrastructure (where secrets are stored, how to
+reach a deployment host). It is git-ignored, along with `CLAUDE.local.md`, and must never
+be committed.

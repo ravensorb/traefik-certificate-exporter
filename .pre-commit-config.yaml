@@ -246,6 +246,26 @@ repos:
         language: pygrep
         entry: '^\s*(?:-\s+)?["'']?config(?:-inline)?["'']?\s*:'
         files: ^\.github/(workflows|actions)/.*\.ya?ml$
+      # The repository is public: no tracked file names the maintainer's own infrastructure.
+      # Private notes live in the git-ignored AGENTS.local.md / CLAUDE.local.md, the
+      # act-publish secret location in the maintainer's environment.
+      # Each marker is written so this entry does not match itself (`[f]`, `[D]`, ...).
+      # Scope is `git grep` over the index (every tracked text file), not pre-commit's file
+      # list, because the global `exclude` above drops .agents/, .claude/ and _bmad/.
+      # Coverage limit: only these markers (any case): the maintainer's domain, its `svc.`
+      # service accounts, the old and new SSH credential variable prefixes, its host-name
+      # prefix, its secret-store project name, RFC 1918 10.x and 192.168.x addresses (not
+      # 172.16/12), and every UUID except the tests' 11111111-2222-3333-4444-555555555555 (a
+      # secret-store project id is one), whole or cut short with `…`. Untracked files and a
+      # private detail in another form are not seen.
+      - id: no-private-infrastructure
+        name: No tracked file carries private infrastructure details
+        language: system
+        pass_filenames: false
+        always_run: true
+        entry: >-
+          bash -c '! git grep -nIP -e "$0"'
+          '(?i)ravenwol[f]|\bsvc\.(?!log\b)[a-z]|AGENT_A[D]_|CLAUDE_A[D]_|\brwu[s][a-z0-9]|home-la[b]\b|\b(?:10|192\.168)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b(?!11111111-2222-3333-4444-555555555555\b)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b[0-9a-f]{8}-[0-9a-f-]*…'
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
