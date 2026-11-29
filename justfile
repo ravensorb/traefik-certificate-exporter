@@ -110,10 +110,11 @@ act-publish workflow vars destinations:
         echo "act-publish: $d enabled ($to)"
     done
     h="$(mktemp -d)"; x="$(mktemp -d)"; a="$(mktemp -d)"
-    # The checks and act run inside one `infisical run`; infisical's own variables and the ambient GitHub tokens never reach act.
+    # The checks and act run inside one `infisical run`; every INFISICAL_* variable (its token included) and the ambient
+    # GitHub tokens are removed before act starts.
     infisical run --projectId {{ quote(infisical_project) }} --env {{ quote(infisical_env) }} --path {{ quote(infisical_path) }} --silent -- \
         env -u GITHUB_TOKEN -u GH_TOKEN HOME="$h" XDG_CONFIG_HOME="$x" \
-        bash -c 'for n in "${@:2:$1}"; do [ -n "${!n:-}" ] || { echo >&2 "act-publish: Infisical secret $n is empty or missing"; exit 1; }; done; shift "$(( $1 + 1 ))"; exec "$@"' bash \
+        bash -c 'for n in "${@:2:$1}"; do [ -n "${!n:-}" ] || { echo >&2 "act-publish: Infisical secret $n is empty or missing"; exit 1; }; done; shift "$(( $1 + 1 ))"; unset "${!INFISICAL_@}"; exec "$@"' bash \
         "${#names[@]}" "${names[@]}" \
         act --detect-event -W .github/workflows/{{ workflow }} --defaultbranch {{ quote(default_branch) }} --artifact-server-path "$a" -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --secret-file /dev/null --var-file "$vars" -s GITHUB_TOKEN= "${secret_args[@]}"
 
