@@ -27,7 +27,7 @@ E014 delivered all 17 stories across two sprints and shipped 0.3.0 to PyPI, Dock
 - **Stories:** 17 of 17 `status: done` (pm-status: S01 10/10 done, S02 7/7 done). E014-S02-007 (maintainer release) was carried over at sprint-02 closure (`sprint-02/closure/closure-report.md` "Stories") and closed afterwards. Its `done` state and `notes-E014-S02-007.md` are still uncommitted in the working tree (`git status`), so the commit message "close sprint S02 — 6 stories" is correct for its time.
 - **Release outcome** (`notes-E014-S02-007.md` AC 6–8, `gitea-live-publish-2026-10-12.md`): run 38281339396 `success` with 2 `enabled` lines (PyPI, Docker Hub) and 0 `partially configured`. PyPI 0.3.0 wheel and sdist hashes match the run outputs. Docker Hub `0.3.0`/`0.3`/`latest` share one digest, amd64 and arm64, label `0.3.0`, no `:0`. Gitea package and image 0.3.0 were published from local act on `c7394e2`, so the Gitea image digest differs from Docker Hub's by construction.
 - **Evidence inventory.**
-  - Read: both sprint retrospectives and closure reports; `release-0.3.0-evidence.md`, `gitea-live-publish-2026-10-12.md`, `live-host-test-rwusdckrls6-2026-10-12.md`, `local-release-test-2026-10-12.md` (via commit `c7394e2`'s message); `notes-E014-S02-007.md`; `pm-status show --epic E014`; per-story state nodes (status, `tests_passing`, `fix_iterations`); E014 entries in `state/issues.yaml` and `issues-resolved.yaml`; the `git log` above.
+  - Read: both sprint retrospectives and closure reports; `release-0.3.0-evidence.md`, `gitea-live-publish-2026-10-12.md`, `live-host-test-prod-docker-host-2026-10-12.md`, `local-release-test-2026-10-12.md` (via commit `c7394e2`'s message); `notes-E014-S02-007.md`; `pm-status show --epic E014`; per-story state nodes (status, `tests_passing`, `fix_iterations`); E014 entries in `state/issues.yaml` and `issues-resolved.yaml`; the `git log` above.
   - Missing or not used: `sprint-status.yaml` (this project uses sharded l3io-pm state, so the skill's `detect-epic` and `update` could not run); no epic-level diff review; no session logs; no previous epic retrospective (E013 has none).
 
 ## Velocity
@@ -69,7 +69,7 @@ Every finding is tied to its source. The disposition is given as *instance / pre
 | F8 | The first BL-E014-075 guard was a pytest that parsed workflow files, which CI AD-4 forbids. Caught as SD-02-1 BLOCKER and replaced by a pygrep hook. | `sprint-02/closure/closure-report.md` "Arch-drift BLOCKER and MAJOR" | Fixed / A5 |
 | F9 | AR-3, `latest` moving backwards on older or re-run tags (BL-E014-078), was deferred at closure and fixed before release. The release log shows `is-latest=true`. | commit `c7394e2`; `issues-resolved.yaml`; `notes-E014-S02-007.md` AC 6 | Fixed |
 | F10 | The release reached a subset of destinations by maintainer choice. Not configured: GHCR, Gitea-from-GitHub and the forge release (`gh release view v0.3.0` → not found). The `release-tags` ruleset, F-02 and secret scanning were not re-queried. The epic goal says "from protected tags", but that is not re-evidenced at release time. | `notes-E014-S02-007.md` AC 2, 4, 9 | Accept (maintainer choice) / open item |
-| F11 | Production on rwusdckrls6 runs `ghcr.io/…:latest` under Watchtower, and GHCR is not a configured destination, so production does not pick up 0.3.0 automatically. | `live-host-test-rwusdckrls6-2026-10-12.md` "Note for the release" | Open item (A7) |
+| F11 | Production on prod-docker-host runs `ghcr.io/…:latest` under Watchtower, and GHCR is not a configured destination, so production does not pick up 0.3.0 automatically. | `live-host-test-prod-docker-host-2026-10-12.md` "Note for the release" | Open item (A7) |
 | F12 | Gitea publishing used the maintainer's admin token. ADR-0039 recommends a scoped bot account. | `gitea-live-publish-2026-10-12.md` "Notes" | Defer / open item |
 
 ### Found by the live-host test (carried to E015 "0.3.1", maintainer decision)
@@ -95,7 +95,7 @@ Every finding is tied to its source. The disposition is given as *instance / pre
 
 This retrospective exercised nothing itself. Recorded runtime evidence:
 
-- **Live-host parallel test on rwusdckrls6 with production ACME data, image `0.3.0`** (`live-host-test-rwusdckrls6-2026-10-12.md`).
+- **Live-host parallel test on prod-docker-host with production ACME data, image `0.3.0`** (`live-host-test-prod-docker-host-2026-10-12.md`).
   - Run-once exported 67 certificates, with SHA-256 fingerprints identical to production 0.2.0.
   - PKCS12 with a passphrase works (leaf plus 2 intermediates).
   - An unchanged second pass changes nothing.
@@ -133,7 +133,7 @@ All items are proposed only. Nothing was applied, and no state was changed.
 | A4 | Estimate per story, with factors for ADR-bearing, container-test and act/forge dry-run work. | l3io-plan (estimate) | F4 |
 | A5 | Before writing a guard, check the spine's AD-4 for the allowed mechanism. | Story and closure agents | F8 |
 | A6 | Plan E015 "0.3.1" with BL-E014-105, 106, 107 and 108. | Maintainer / l3io-plan | F13–F16 |
-| A7 | Decide how production on rwusdckrls6 gets 0.3.0: configure GHCR as a destination, or repoint the production image. | Maintainer | F11 |
+| A7 | Decide how production on prod-docker-host gets 0.3.0: configure GHCR as a destination, or repoint the production image. | Maintainer | F11 |
 | A8 | Run E013's epic closure, since all its stories are done. | Maintainer / l3io-execute | task brief; `active/epic-013/epic.yaml` `status: in-progress` |
 | A9 | Run E014's epic closure in state and commit the uncommitted E014-S02-007 closure (state node, story file, notes). | Epic-closure agent | `git status`; `active/epic-014/epic.yaml` `status: in-progress` |
 | A10 | Re-evidence the protected-tag rules (`release-tags` ruleset, F-02, secret scanning), and decide whether the forge release and a scoped Gitea bot token are wanted. | Maintainer | F10, F12 |

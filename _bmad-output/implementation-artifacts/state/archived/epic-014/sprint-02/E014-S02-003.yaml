@@ -50,7 +50,7 @@ completion_evidence:
     exit_code: 0
   - command: 'row 7: diff ADR files vs docs/architecture.md section 6 rows'
     exit_code: 0
-  - command: docker buildx imagetools inspect git.ravenwolf.org/ravensorb/traefik-certificate-exporter:dev --format '{{json .Provenance}}'
+  - command: docker buildx imagetools inspect gitea.example.com/ravensorb/traefik-certificate-exporter:dev --format '{{json .Provenance}}'
     exit_code: 0
   - command: 'row 18: ! linkcheck $(mdscope) | grep -v <story-doc false positive> | grep -q BROKEN'
     exit_code: 0

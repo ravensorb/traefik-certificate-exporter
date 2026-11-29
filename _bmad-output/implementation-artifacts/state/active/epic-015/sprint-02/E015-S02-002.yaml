@@ -36,7 +36,7 @@ completion_evidence:
     exit_code: 0
   - command: grep -qi 'publish only from a forge run' docs/ci/pipeline-walkthrough.md && grep -q 'imagetools inspect' docs/ci/pipeline-walkthrough.md && grep -q 'MISSING' docs/ci/pipeline-walkthrough.md && grep -q 'classic' docs/ci/pipeline-walkthrough.md && grep -qi 'expir' docs/ci/pipeline-walkthrough.md && grep -qi 'rotat' docs/ci/pipeline-walkthrough.md && awk '/^## 0.3.0 → 0.3.1/{f=1} /^## 0.2.0 → 0.3.0/{f=0} f' docs/upgrading.md > "$D/up031.md" && grep -q '^### Where releases come from' "$D/up031.md" && grep -qiE 'every .?.pfx' "$D/up031.md" && grep -q '\.actrc' docs/developer.md
     exit_code: 0
-  - command: '{ docker logout git.ravenwolf.org >/dev/null 2>&1 || true; } && onedigest 6 docker.io/ravensorb/traefik-certificate-exporter:{0.3.0,0.3,latest} git.ravenwolf.org/ravensorb/traefik-certificate-exporter:{0.3.0,0.3,latest}'
+  - command: '{ docker logout gitea.example.com >/dev/null 2>&1 || true; } && onedigest 6 docker.io/ravensorb/traefik-certificate-exporter:{0.3.0,0.3,latest} gitea.example.com/ravensorb/traefik-certificate-exporter:{0.3.0,0.3,latest}'
     exit_code: 1
   - command: test "$(dig ghcr.io/ravensorb/traefik-certificate-exporter:latest | grep -c 'sha256:2e2cf7f769e51639d91ded4df1f04df1c45b2d304f46d5edeab26000fbbb536f')" = 1
     exit_code: 0

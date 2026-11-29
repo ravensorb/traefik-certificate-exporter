@@ -323,7 +323,7 @@ def test_preconfuse_values_are_never_logged(caplog, tmp_path):
 
 
 def test_settings_load_warns_about_preconfuse_env_name(caplog, tmp_path, monkeypatch):
-    """Production's case on rwusdckrls6 (BL-E014-107): the 0.0.x name is warned about at
+    """Production's case on prod-docker-host (BL-E014-107): the 0.0.x name is warned about at
     load, naming the replacement."""
     _clear_tce_env(monkeypatch)
     monkeypatch.chdir(tmp_path)

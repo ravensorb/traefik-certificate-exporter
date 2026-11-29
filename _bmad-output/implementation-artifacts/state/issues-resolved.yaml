@@ -1469,12 +1469,12 @@ resolved:
   epic: '014'
   sprint: '02'
   title: 'Export pass costs ~1-1.5 s per certificate (74 certs: 74 s first pass, 108 s unchanged pass; a one-domain change re-processes its whole store file, ~36 s for 22 entries); profile PKCS12 build/compare'
-  source: live-host-test (rwusdckrls6-2026-10-12)
+  source: live-host-test (prod-docker-host-2026-10-12)
   source_phase: live-host-test
-  source_ref: rwusdckrls6-2026-10-12
+  source_ref: prod-docker-host-2026-10-12
   severity: Medium
   status: resolved
-  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md.
+  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md.
   story: E015-S01-002
   scheduled_at: '2026-10-12T21:39:30Z'
   resolution: fixed
@@ -1484,12 +1484,12 @@ resolved:
   epic: '014'
   sprint: '02'
   title: 'Watch mode ignores stores replaced by atomic rename (write temp + rename): AcmeCertificateFileHandler handles on_created/on_modified only, no on_moved; Traefik writes in place so production is unaffected, but restores/tools that rename are missed'
-  source: live-host-test (rwusdckrls6-2026-10-12)
+  source: live-host-test (prod-docker-host-2026-10-12)
   source_phase: live-host-test
-  source_ref: rwusdckrls6-2026-10-12
+  source_ref: prod-docker-host-2026-10-12
   severity: Medium
   status: resolved
-  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md.
+  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md.
   story: E015-S01-003
   scheduled_at: '2026-10-12T21:39:34Z'
   resolution: fixed
@@ -1498,13 +1498,13 @@ resolved:
 - key: BL-E014-107
   epic: '014'
   sprint: '02'
-  title: Legacy detection misses pre-confuse env names (TRAEFIK_RESOLVERID, TRAEFIK_FILESPEC, TRAEFIK_RESOLVERID_INOUTPUTPATHNAME, ...); production rwusdckrls6 still sets TRAEFIK_RESOLVERID_INOUTPUTPATHNAME=1 and gets no warning
-  source: live-host-test (rwusdckrls6-2026-10-12)
+  title: Legacy detection misses pre-confuse env names (TRAEFIK_RESOLVERID, TRAEFIK_FILESPEC, TRAEFIK_RESOLVERID_INOUTPUTPATHNAME, ...); production prod-docker-host still sets TRAEFIK_RESOLVERID_INOUTPUTPATHNAME=1 and gets no warning
+  source: live-host-test (prod-docker-host-2026-10-12)
   source_phase: live-host-test
-  source_ref: rwusdckrls6-2026-10-12
+  source_ref: prod-docker-host-2026-10-12
   severity: Low
   status: resolved
-  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md.
+  description: See _bmad-output/implementation-artifacts/epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md.
   story: E015-S01-004
   scheduled_at: '2026-10-12T21:39:38Z'
   resolution: fixed
@@ -1626,7 +1626,7 @@ resolved:
 - key: BL-E015-068
   epic: '015'
   sprint: '02'
-  title: On a filesystem that ignores chmod (CIFS file_mode=0755, production /mnt/certificates), every pass logs a false 'Tightened mode ... to 0600' WARNING per key/.pfx/PEM file (~400 per pass on rwusdckrls6)
+  title: On a filesystem that ignores chmod (CIFS file_mode=0755, production /mnt/certificates), every pass logs a false 'Tightened mode ... to 0600' WARNING per key/.pfx/PEM file (~400 per pass on prod-docker-host)
   source: live-test (S02-004-devtest)
   source_phase: live-test
   source_ref: S02-004-devtest

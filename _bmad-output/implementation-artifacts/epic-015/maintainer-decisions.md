@@ -211,7 +211,7 @@ only when a destination's variables are defined; keep the tokens for GitHub in I
 - **Lives in:** ADR-0052 (rewritten); CI spine AD-9, AD-10, AD-12, AD-13; walkthrough;
   E015-S02-002 notes "Maintainer checklist" and Verification rows 1, 6, 8, 9, 11.
 
-### MD-16 — How production (rwusdckrls6) upgrades (E015-S02-004)
+### MD-16 — How production (prod-docker-host) upgrades (E015-S02-004)
 
 - **Decision:** freeze production on the 0.2.0 digest before the tag, upgrade by hand to 0.3.1 with the post-checks in the story, then track `:0.3`. If the pre-check shows Watchtower (archived upstream) failing against Docker 29's API floor, file a backlog item to replace it; not in 0.3.1. Every production step is maintainer-approved HITL.
 - **Status:** accepted 2026-10-12.

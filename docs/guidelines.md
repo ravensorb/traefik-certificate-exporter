@@ -118,7 +118,7 @@ separate pipeline definitions per runner (AD-6).
 **Do not branch behavior on the `ACT` env var, under any circumstances.**
 
 **Previously a known violation, now resolved.** The legacy `build-container.yaml` had a step
-gated `if: ${{ env.ACT }}` that installed a custom CA certificate (`ca-ravenwolf.pfx.crt`) mounted
+gated `if: ${{ env.ACT }}` that installed a custom CA certificate (`ca-local.pfx.crt`) mounted
 through `act`'s `--container-options`. That workflow was deleted in E007 and the violation went
 with it.
 

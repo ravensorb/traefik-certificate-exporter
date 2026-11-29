@@ -1,10 +1,10 @@
 # Live Gitea publish from local act — dev and 0.3.0 release (2026-10-12)
 
-The maintainer approved two live publishes to `git.ravenwolf.org`: a dev publish (`dev.yaml`), followed by the 0.3.0 release (`release.yaml` on tag `v0.3.0`). Both ran under local act in a throwaway clone of HEAD `c7394e2`.
+The maintainer approved two live publishes to `gitea.example.com`: a dev publish (`dev.yaml`), followed by the 0.3.0 release (`release.yaml` on tag `v0.3.0`). Both ran under local act in a throwaway clone of HEAD `c7394e2`.
 
 Nothing was committed, tagged or pushed in the real repository. The real repository's `git status` is unchanged, and it has no `v0.3*` tag.
 
-Tools: act 0.2.89, Docker 29.9.0. Gitea is at `https://git.ravenwolf.org`; its TLS certificate is publicly trusted.
+Tools: act 0.2.89, Docker 29.9.0. Gitea is at `https://gitea.example.com`; its TLS certificate is publicly trusted.
 
 ## Setup
 
@@ -12,9 +12,9 @@ Tools: act 0.2.89, Docker 29.9.0. Gitea is at `https://git.ravenwolf.org`; its T
 - `git describe` gave `v0.2.0-23-gc7394e2`.
 - Only these destination inputs were set:
   - Secret `PUBLISH_GITEA_TOKEN`. Its value came from Infisical `GITEA_TOKEN` through the process environment.
-  - Variables `PUBLISH_GITEA_USERNAME=ravensorb`, `PUBLISH_GITEA_PYPI_URL=https://git.ravenwolf.org/api/packages/ravensorb/pypi`, `PUBLISH_GITEA_REGISTRY=git.ravenwolf.org`, `PUBLISH_GITEA_IMAGE=git.ravenwolf.org/ravensorb/traefik-certificate-exporter`.
+  - Variables `PUBLISH_GITEA_USERNAME=ravensorb`, `PUBLISH_GITEA_PYPI_URL=https://gitea.example.com/api/packages/ravensorb/pypi`, `PUBLISH_GITEA_REGISTRY=gitea.example.com`, `PUBLISH_GITEA_IMAGE=gitea.example.com/ravensorb/traefik-certificate-exporter`.
   - No `PUBLISH_RELEASE_TOKEN` and no PyPI/TestPyPI/GHCR/Docker Hub input was set.
-- The command was run inside a wrapper script under `infisical run --projectId 45365f20-… --env prod --silent -- <script>`:
+- The command was run inside a wrapper script under `infisical run --projectId <secret-store-project-id> --env prod --silent -- <script>`:
 
 ```sh
 export PUBLISH_GITEA_TOKEN="$GITEA_TOKEN"        # process env only, never argv
@@ -22,9 +22,9 @@ HOME=$(mktemp -d) act push -e <event.json> -W .github/workflows/<dev|release>.ya
   -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --pull=false --defaultbranch main \
   --artifact-server-path "$(mktemp -d)" -s PUBLISH_GITEA_TOKEN \
   --var PUBLISH_GITEA_USERNAME=ravensorb \
-  --var PUBLISH_GITEA_PYPI_URL=https://git.ravenwolf.org/api/packages/ravensorb/pypi \
-  --var PUBLISH_GITEA_REGISTRY=git.ravenwolf.org \
-  --var PUBLISH_GITEA_IMAGE=git.ravenwolf.org/ravensorb/traefik-certificate-exporter
+  --var PUBLISH_GITEA_PYPI_URL=https://gitea.example.com/api/packages/ravensorb/pypi \
+  --var PUBLISH_GITEA_REGISTRY=gitea.example.com \
+  --var PUBLISH_GITEA_IMAGE=gitea.example.com/ravensorb/traefik-certificate-exporter
 ```
 
 - Gitea API checks sent the token as a `curl -H @-` header read from stdin.
@@ -66,13 +66,13 @@ Event: `{"ref":"refs/heads/main","repository":{"default_branch":"main"}}`
 | Forge release | The `release` job ran only Destination configuration, checkout, download-artifact and Verify dist hashes. The forge-release steps were skipped because `PUBLISH_RELEASE_TOKEN` was not set (intended). |
 | Hash checks | wheel `6f8dd26a…a3df5` and sdist `39fbc9c4…f170` reported `expected == computed` and `OK` in `publish-package`, `publish-image` and `release` |
 | Gitea files (`…/traefik-certificate-exporter/0.3.0/files`, HTTP 200) | `traefik_certificate_exporter-0.3.0-py3-none-any.whl` (69,203 B, sha256 `6f8dd26aba4d67316504fb9902471f05769007ba5a041ab791a0f0b9240a3df5`) and `traefik_certificate_exporter-0.3.0.tar.gz` (65,948 B, sha256 `39fbc9c41be12b367b9a5c1716d8aa54a569803b0de0cd67f23832271f8be170`) |
-| `pip download traefik-certificate-exporter==0.3.0 --no-deps --index-url https://git.ravenwolf.org/api/packages/ravensorb/pypi/simple` | exit 0. Downloaded `traefik_certificate_exporter-0.3.0-py3-none-any.whl`; METADATA `Version: 0.3.0`; its sha256 equals the published wheel's. |
+| `pip download traefik-certificate-exporter==0.3.0 --no-deps --index-url https://gitea.example.com/api/packages/ravensorb/pypi/simple` | exit 0. Downloaded `traefik_certificate_exporter-0.3.0-py3-none-any.whl`; METADATA `Version: 0.3.0`; its sha256 equals the published wheel's. |
 | Docker tags (metadata-action) | exactly `:0.3.0`, `:0.3` and `:latest` |
 | Image digests | `0.3.0`, `0.3` and `latest` all point to `sha256:244015feba99fd9c529940beb27df8bf91f347d14b3cf7a2b1a93f00f81a7f74`: linux/amd64 + linux/arm64, plus 2 attestation manifests |
 | `:0` | **not found**, both before and after the run. No `:0` existed from the retired pipeline, and this run created none. |
 | `:latest` | moved from the 2024 `sha256:06e55cef…` to `sha256:244015fe…`, which is intended for the highest release |
 | Labels | `org.opencontainers.image.version` is `0.3.0` on linux/amd64 and on linux/arm64; `org.opencontainers.image.revision` is `c7394e26e0958a7d113e5d70d33b476e05a08d81` on both |
-| Smoke | `docker run --rm --entrypoint traefik-certificate-exporter git.ravenwolf.org/ravensorb/traefik-certificate-exporter:0.3.0 --help` exit **0** (argparse usage printed). The same with `--platform linux/arm64` also exited 0. |
+| Smoke | `docker run --rm --entrypoint traefik-certificate-exporter gitea.example.com/ravensorb/traefik-certificate-exporter:0.3.0 --help` exit **0** (argparse usage printed). The same with `--platform linux/arm64` also exited 0. |
 
 ### Gitea container tags after both runs (newest first, digest-only entries omitted)
 

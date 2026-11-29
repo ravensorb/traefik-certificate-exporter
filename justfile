@@ -72,14 +72,15 @@ act workflow="ci.yaml":
     if [ -e .actrc ] || [ -L .actrc ]; then echo >&2 "act: refusing to run with ./.actrc present (it can pass secrets); remove it"; exit 1; fi
     h="$(mktemp -d)" && x="$(mktemp -d)" && a="$(mktemp -d)" && HOME="$h" XDG_CONFIG_HOME="$x" act --detect-event -W .github/workflows/{{ workflow }} --defaultbranch {{ quote(default_branch) }} --artifact-server-path "$a" -P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest --secret-file /dev/null --var-file /dev/null -s GITHUB_TOKEN=
 
-# Infisical project `home-lab` (ADR-0008), prod. The CI consumer folder holds only references, under the names this recipe
-# passes to act (secrets organisation D-7), so no renaming happens here.
-infisical_project := "7ca0e01b-28f6-4a61-b901-5fe834e1661a"
-infisical_env := "prod"
-infisical_path := "/ci/act/traefik-certificate-exporter"
+# The tokens come from an Infisical folder named by the maintainer's environment, never by this file:
+# ACT_PUBLISH_INFISICAL_PROJECT (project id), ACT_PUBLISH_INFISICAL_PATH (folder) and ACT_PUBLISH_INFISICAL_ENV
+# (default `prod`). The folder holds the tokens under the names this recipe passes to act, so no renaming happens here.
+infisical_project := env("ACT_PUBLISH_INFISICAL_PROJECT", "")
+infisical_env := env("ACT_PUBLISH_INFISICAL_ENV", "prod")
+infisical_path := env("ACT_PUBLISH_INFISICAL_PATH", "")
 
-# Same isolation as `act`, but each named destination gets its token from the Infisical consumer folder
-# /ci/act/traefik-certificate-exporter: `infisical run` puts its four PUBLISH_* tokens in act's environment (never argv,
+# Same isolation as `act`, but each named destination gets its token from that Infisical folder: `infisical run` puts
+# its four PUBLISH_* tokens in act's environment (never argv,
 # never a file) and only the named destinations are passed with `-s NAME`. Destinations: pypi (PUBLISH_PYPI_TOKEN),
 # testpypi (PUBLISH_TESTPYPI_TOKEN), gitea (PUBLISH_GITEA_TOKEN), dockerhub (PUBLISH_DOCKERHUB_TOKEN). PyPI and TestPyPI
 # are enabled by their token alone, so a destination that is not named gets no token. The PUBLISH_* variables come from
@@ -92,6 +93,7 @@ act-publish workflow vars destinations:
     #!/usr/bin/env bash
     set -euo pipefail
     if [ -e .actrc ] || [ -L .actrc ]; then echo >&2 "act-publish: refusing to run with ./.actrc present (it can pass secrets); remove it"; exit 1; fi
+    if [ -z {{ quote(infisical_project) }} ] || [ -z {{ quote(infisical_path) }} ]; then echo >&2 "act-publish: set ACT_PUBLISH_INFISICAL_PROJECT and ACT_PUBLISH_INFISICAL_PATH"; exit 1; fi
     vars={{ quote(vars) }}
     if [ ! -f "$vars" ]; then echo >&2 "act-publish: var file '$vars' not found"; exit 1; fi
     secret_args=()

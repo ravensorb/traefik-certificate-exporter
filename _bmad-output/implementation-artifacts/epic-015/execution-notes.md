@@ -83,12 +83,12 @@ Installed library versions the stories rely on (from `poetry.lock` / `.venv`): c
   ref count equals the expected count, nothing is `MISSING` and one digest remains. Prove them
   once with a real and a nonexistent image before relying on them.
 
-## Live host: rwusdckrls6 (production "docker 6")
+## Live host: prod-docker-host (production "docker 6")
 
 Production there runs Traefik, `cert-distributor` and the exporter container
 `traefik-certificate-exporter` (`ghcr.io/ravensorb/traefik-certificate-exporter:latest`, 0.2.0
 at planning time, root, Watchtower active, env includes `TRAEFIK_RESOLVERID_INOUTPUTPATHNAME=1`,
-output `/mnt/certificates`). Source: `epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md`.
+output `/mnt/certificates`). Source: `epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md`.
 
 ### Rule: test containers never touch production
 
@@ -109,33 +109,33 @@ output `/mnt/certificates`). Source: `epic-014/sprint-02/closure/live-host-test-
 
 ### Access (method verified by the E014 live test, 2026-10-12)
 
-- Account `svc.claude`. Kerberos/GSSAPI login is refused for this account: authenticate by
-  password. The password is in Infisical (project `45365f20-36e8-4d4d-87f3-1554c5ae0615`, env
-  `prod`) as `CLAUDE_AD_PASSWORD`, with the user name in `CLAUDE_AD_USER` (names verified
+- Account `<service-account>`. Kerberos/GSSAPI login is refused for this account: authenticate by
+  password. The password is in Infisical (project `<secret-store-project-id>`, env
+  `prod`) as `SSH_PASSWORD`, with the user name in `SSH_USER` (names verified
   2026-10-12; values never printed, logged or written to a file).
 - Feed the password through `SSH_ASKPASS` and keep one ControlMaster connection open, so the
   password is used once per session:
 
   ```sh
   A=$(mktemp -d) && chmod 700 "$A"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$CLAUDE_AD_PASSWORD"\n' > "$A/askpass" && chmod 700 "$A/askpass"
-  infisical run --projectId 45365f20-36e8-4d4d-87f3-1554c5ae0615 --env prod --silent -- \
+  printf '#!/bin/sh\nprintf "%%s\\n" "$SSH_PASSWORD"\n' > "$A/askpass" && chmod 700 "$A/askpass"
+  infisical run --projectId <secret-store-project-id> --env prod --silent -- \
     env SSH_ASKPASS="$A/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=none \
     ssh -fN -o ControlMaster=yes -o ControlPath="$A/cm" -o ControlPersist=30m \
         -o GSSAPIAuthentication=no -o PreferredAuthentications=password,keyboard-interactive \
-        svc.claude@rwusdckrls6
-  ssh -o ControlPath="$A/cm" svc.claude@rwusdckrls6 'sudo -n docker ps --format "{{.Names}}" | wc -l'
+        <service-account>@prod-docker-host
+  ssh -o ControlPath="$A/cm" <service-account>@prod-docker-host 'sudo -n docker ps --format "{{.Names}}" | wc -l'
   ```
 
   The exact command line above is reconstructed from the recorded method, not copied from the
   E014 session; record the form that worked in your notes on first use.
 - `sudo` is passwordless for Docker (`sudo -n` must succeed; if it prompts, stop and record).
-- Close the session at the end: `ssh -o ControlPath="$A/cm" -O exit svc.claude@rwusdckrls6; rm -rf "$A"`,
+- Close the session at the end: `ssh -o ControlPath="$A/cm" -O exit <service-account>@prod-docker-host; rm -rf "$A"`,
   and destroy any local Kerberos ticket you obtained (`kdestroy`).
 
 ### Live-host test procedure (parallel test against production data)
 
-Modelled on the E014 run (`live-host-test-rwusdckrls6-2026-10-12.md`). Needs maintainer approval
+Modelled on the E014 run (`live-host-test-prod-docker-host-2026-10-12.md`). Needs maintainer approval
 per run, recorded in the story's notes.
 
 1. **Pre-checks:** production containers up; label pre-check above = 0; note the production

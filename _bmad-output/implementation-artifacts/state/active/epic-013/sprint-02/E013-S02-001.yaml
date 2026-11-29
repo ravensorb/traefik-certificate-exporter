@@ -33,7 +33,7 @@ completion_evidence:
     exit_code: 0
   - command: gh run view 38001738260 (GitHub dev.yaml on 9f9398c)
     exit_code: 0
-  - command: 'act dev.yaml -> Gitea git.ravenwolf.org (fixed AD-11 upload): publish + re-run skip + pip download check'
+  - command: 'act dev.yaml -> Gitea gitea.example.com (fixed AD-11 upload): publish + re-run skip + pip download check'
     exit_code: 0
   - command: 'gh run view 38246616295 -R ravensorb/traefik-certificate-exporter --attempt 2 --json headSha,conclusion (success on e55dca7; log: TestPyPI enabled, 0 partially configured)'
     exit_code: 0

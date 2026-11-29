@@ -120,7 +120,7 @@ Copied from the log: `WHL_SHA=918d8762f3821dc203799e4d80c60e376bf581a402d7ca5e4f
   `python3.14-venv`, so the venvs were made with `uv venv -p 3.10|3.14` and
   `uv pip install --index-url https://pypi.org/simple` (same check, uv-managed interpreters).
 - Row 13: **pass**. PyPI holds exactly the run's wheel and sdist by sha256; the Gitea
-  index wheel (`https://git.ravenwolf.org/api/packages/ravensorb/pypi/simple`) has the
+  index wheel (`https://gitea.example.com/api/packages/ravensorb/pypi/simple`) has the
   run's wheel sha256.
 
 ## AC 8 — Images
@@ -128,7 +128,7 @@ Copied from the log: `WHL_SHA=918d8762f3821dc203799e4d80c60e376bf581a402d7ca5e4f
 - Row 14: **pass**. Three configured images (GHCR, Docker Hub, Gitea); nine anonymous
   lookups (`0.3.1`, `0.3`, `latest` on each), none `MISSING`, one digest, equal to
   `RUN_DIGEST`. (`logout_all` logged the workstation out of ghcr.io, Docker Hub and
-  git.ravenwolf.org for the anonymous lookups.)
+  gitea.example.com for the anonymous lookups.)
 - Row 15: **pass**. Each `0.3.1` index lists `linux/amd64` and `linux/arm64`; each
   anonymous pull is labelled `0.3.1`; GHCR `:0` is still the 0.2.0 digest
   `sha256:2e2cf7f7…536f`.
@@ -194,7 +194,7 @@ Row 15a: **pass**. From the release commit (`HEAD` = `v0.3.1^{commit}` = `1a9166
 
 ## Production pre-check
 
-Read-only, 2026-10-14T14:36Z, over one SSH ControlMaster session as `svc.claude` (password
+Read-only, 2026-10-14T14:36Z, over one SSH ControlMaster session as `<service-account>` (password
 from Infisical through `SSH_ASKPASS`; session closed afterwards).
 
 | Item | Value |
@@ -211,11 +211,11 @@ from Infisical through `SSH_ASKPASS`; session closed afterwards).
 | `config.yaml` root-mode keys | `datapath: "/data"`, `outputpath: "/certs"`, `filespec: "*.json"`. The environment sets `DATAPATH=/data` and `OUTPUTPATH=/certs`, which win over the file, so the S01-001 rule withholds nothing (it acts only when a file is the winning source; `settings.py` `_withholdFileSourcedRootSettings`) and no `Ignoring settings.` ERROR is expected. `*.json` is a valid `filespec` |
 | Restart-labelled containers | 0 |
 | `cert-distributor` | `ravensorb/cert-distributor:latest`, entrypoint `/usr/local/bin/reconcile`; mounts `/mnt/certificates/traefik/resolver-dns-cloudflare` → `/certs` **read-only**. It may react to the first pass's rewritten `.pfx` files under `resolver-dns-cloudflare` |
-| Certificates | Live output (`/mnt/certificates/traefik/resolver-*`): 87 domain directories, 261 PEM files, 87 `.pfx`, 0 fingerprint files, 0 empty `chain.pem`. Also under `/mnt/certificates`: `traefik/.archive` (426 PEM) and `.recycle/RAVENWOLF` (228 PEM), not exporter output |
+| Certificates | Live output (`/mnt/certificates/traefik/resolver-*`): 87 domain directories, 261 PEM files, 87 `.pfx`, 0 fingerprint files, 0 empty `chain.pem`. Also under `/mnt/certificates`: `traefik/.archive` (426 PEM) and `.recycle/<domain>` (228 PEM), not exporter output |
 | Last export pass (0.2.0 baseline) | Start-up pass 2026-10-09 14:33:10 → 14:33:57, **47 s**, 74 `Extracted certificate for:` lines (60 distinct names across the two resolvers). No export since (no renewal in five days). 0 `ERROR`, 0 `Traceback` in the full log (105 lines) |
 | Watchtower | `watchtower`, image `nickfedor/watchtower:latest` (**1.23.1, the maintained fork**, Docker API v1.56), running and healthy; `WATCHTOWER_LABEL_ENABLE=true`, `WATCHTOWER_POLL_INTERVAL=43200` (12 h), `CLEANUP=true`, `MONITOR_ONLY=false`, HTTP API update enabled; next scheduled run 2026-10-14 18:14:53 EDT. The exporter carries `com.centurylinklabs.watchtower.enable=true`. **Watchtower works and will upgrade the exporter on its first poll after GHCR `latest` moves.** P3 (archived upstream) does not apply: no backlog item needed |
 | Docker | Server 29.9.0, API 1.56, minimum API 1.24 |
-| Neighbours | `traefik` (`gcr.ravenwolf.org/l3io/traefik:latest`) Up 4 h healthy; `cert-distributor` Up 2 weeks; `traefik-whoami-auth` Up 5 days |
+| Neighbours | `traefik` (`registry.example.com/l3io/traefik:latest`) Up 4 h healthy; `cert-distributor` Up 2 weeks; `traefik-whoami-auth` Up 5 days |
 
 Baseline files (kept on the workstation under `/tmp/e015-s02-004`, not committed):
 `pems-before.txt` (all 915 PEM SHA-256s), `pems-before-live.txt` (the 261 live ones),
@@ -228,7 +228,7 @@ write by another process under `.recycle`. Scope those finds to
 `/mnt/certificates/traefik/resolver-*` when they are run. Re-take `pems-before` on the day of
 the upgrade: a renewal between now and then shows up as an expected difference.
 
-## Dev-image rehearsal on rwusdckrls6
+## Dev-image rehearsal on prod-docker-host
 
 Maintainer-approved 2026-10-14T19:08Z. Image
 `ghcr.io/ravensorb/traefik-certificate-exporter@sha256:83eb5961e3edec7440cbe790c6d8c7e6b7976d8d5b917e697d1591380c56c34a`
@@ -253,7 +253,7 @@ disk): copies of both ACME stores (`0600 root`, mounted read-only), of the 0.2.0
 | PEM vs production | 134 files differ (67 `cert.pem`, 67 `chain.pem`), all content-identical ignoring blank lines: 0.2.0 ended them with `\n\n`, 0.3.x with `\n`; every `fullchain.pem` identical (BL-E015-069) | — |
 | `/config` | `1000:1000 755` before and after | same |
 
-**Production storage is a CIFS share.** `/mnt/certificates` is `//10.0.1.8/Certificates`,
+**Production storage is a CIFS share.** `/mnt/certificates` is `//192.0.2.8/Certificates`,
 `cifs vers=3.0, nounix, forceuid uid=30102, forcegid gid=30103, file_mode=0755,
 dir_mode=0755`. Every exported file, private keys included, is `0755 30102:30103` there.
 Probe (one empty file in `/mnt/certificates/_certexport-probe-031`, removed with its
@@ -298,7 +298,7 @@ its `.recycle` copy removed. Production exporter unchanged (`sha256:feedded1…`
 
 ## Production post-check
 
-rwusdckrls6, 2026-10-14, after the 22:12:09Z upgrade (read-only except the approved
+prod-docker-host, 2026-10-14, after the 22:12:09Z upgrade (read-only except the approved
 restart in row 19a).
 
 | Check | Result |

@@ -3,7 +3,7 @@
 - **Date:** 2026-10-12
 - **Repository:** traefik-certificate-exporter @ `8e54307` (`main`)
 - **Revision:** §1 rewritten 2026-10-12 after the maintainer's LSIO constraint (see §1 header).
-- **Inputs:** BL-E014-105, -106, -107, -108, -111 (spec proposal AD-1), -112 (spec proposal AD-2), -119 (red-team RT-1), -120 (RT-2); `_bmad-output/implementation-artifacts/epic-014/epic-closure/` (redteam-report.md, spec-proposals/); `epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md`.
+- **Inputs:** BL-E014-105, -106, -107, -108, -111 (spec proposal AD-1), -112 (spec proposal AD-2), -119 (red-team RT-1), -120 (RT-2); `_bmad-output/implementation-artifacts/epic-014/epic-closure/` (redteam-report.md, spec-proposals/); `epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md`.
 - **Method:** every fact below was checked on 2026-10-12 against a primary source: an upstream repository at a named ref (`gh api`), PyPI JSON, official documentation, the installed package in the project `.venv` (file:line cited), the digest-pinned base image or released image (read with `docker create` + `docker cp` / `docker run`), or a local probe. Probe files lived under `/tmp` and were deleted; probe containers were removed. No repository source was modified.
 - **Assumption recorded:** where a section says "Recommended", the brief makes the choice so planning can proceed. Each choice that needs the maintainer is listed in `_bmad-output/implementation-artifacts/epic-015/maintainer-decisions.md`. Nothing here is an ADR.
 
@@ -250,7 +250,7 @@ git log -p --no-color --format='COMMIT %h' HEAD -- . ':(exclude)_bmad-output/**'
 
 | Fact | Source |
 | --- | --- |
-| Production (rwusdckrls6) runs `ghcr.io/ravensorb/traefik-certificate-exporter:latest` (0.2.0) with Watchtower, sets `TRAEFIK_RESOLVERID_INOUTPUTPATHNAME=1`, runs as root, writes `/mnt/certificates`, and is reached over SSH as `svc.claude` with passwordless sudo. | `epic-014/sprint-02/closure/live-host-test-rwusdckrls6-2026-10-12.md` |
+| Production (prod-docker-host) runs `ghcr.io/ravensorb/traefik-certificate-exporter:latest` (0.2.0) with Watchtower, sets `TRAEFIK_RESOLVERID_INOUTPUTPATHNAME=1`, runs as root, writes `/mnt/certificates`, and is reached over SSH as `<service-account>` with passwordless sudo. | `epic-014/sprint-02/closure/live-host-test-prod-docker-host-2026-10-12.md` |
 | `containrrr/watchtower` is archived (last push 2025-12-17); last release v1.7.1 (2023-11-11). The maintained fork `nicholas-fedor/watchtower` released v1.23.0 on 2026-10-06. | `gh api repos/containrrr/watchtower`, `gh api repos/nicholas-fedor/watchtower/releases` |
 | Watchtower defaults to an 86400 s poll; `--label-enable` uses `com.centurylinklabs.watchtower.enable`; HEAD digest checks skip unchanged pulls. | https://containrrr.dev/watchtower/arguments/ |
 | Docker 29.0–29.2 rejects old API clients ("client version … too old"; Watchtower issues #2122, #2124, #2126); reported workarounds: `DOCKER_API_VERSION=1.44` or the fork. | https://github.com/containrrr/watchtower/issues/2124, /2122, /2126; https://forums.docker.com/t/docker-29-increased-minimum-api-version-breaks-traefik-reverse-proxy/150384 |

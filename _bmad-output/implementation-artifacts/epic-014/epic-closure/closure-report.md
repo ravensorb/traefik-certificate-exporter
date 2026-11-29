@@ -85,4 +85,4 @@ ADR-0040, 0041, 0042, 0043, 0044, 0045, 0046, 0047, 0048 (`docs/adr/`), plus ame
 
 - **E013 epic closure has not run** although all its stories are done — run it separately.
 - Plan E015 "0.3.1" from BL-E014-105..108, 111, 112, 119, 120 (RT-1 first).
-- Retrospective also flags: production on rwusdckrls6 pulls `ghcr.io/…:latest`, which has no 0.3.0 (ties to AD-1); `release-tags` ruleset not re-checked at release time.
+- Retrospective also flags: production on prod-docker-host pulls `ghcr.io/…:latest`, which has no 0.3.0 (ties to AD-1); `release-tags` ruleset not re-checked at release time.
