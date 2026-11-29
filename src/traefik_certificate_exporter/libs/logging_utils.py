@@ -180,7 +180,7 @@ def _apply_console_json(config: dict) -> dict:
 
     Done on the dict before `dictConfig` rather than by rebuilding handlers afterwards:
     the formatters stay declared in logging.yaml (one place to audit), and it needs no
-    API newer than the project's 3.10 floor.
+    API newer than the project's Python floor.
     """
     formatters = config.get("formatters") or {}
     for handler in (config.get("handlers") or {}).values():

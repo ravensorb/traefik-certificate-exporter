@@ -12,7 +12,7 @@ packages = [
 ]
 
 [tool.poetry.dependencies]
-python = ">=3.10,<3.15"
+python = ">=3.11,<3.15"
 watchdog = "^6.0"
 docker = "^7.2"
 confuse = "^2.0.1"

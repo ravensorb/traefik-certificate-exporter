@@ -299,10 +299,7 @@ _INDIRECT_SPAWN_NAMES = (
 
 
 def _pyproject(pyproject: Path = PROJECT_ROOT / "pyproject.toml") -> dict:
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # Python 3.10
-        import tomli as tomllib  # type: ignore[no-redef]
+    import tomllib
 
     return tomllib.loads(pyproject.read_text(encoding="utf-8"))
 
