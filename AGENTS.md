@@ -44,8 +44,9 @@ guidelines, developer/operational guides); the architectural review is
 - Infisical names differ from the pipeline's: `PYPI_TOKEN` → `PUBLISH_PYPI_TOKEN`,
   `PYPI_TEST_TOKEN` → `PUBLISH_TESTPYPI_TOKEN`, `DOCKERHUB_TOKEN` → `PUBLISH_DOCKERHUB_TOKEN`,
   `GITEA_TOKEN` → `PUBLISH_GITEA_TOKEN` (same value as `REGISTRY_PASSWORD`).
-  `GITHUB_TOKEN` (also `E2E_`/`TEST_GITHUB_TOKEN`) is a broad classic PAT for `ravensorb`
+  `GITHUB_TOKEN` is a broad classic PAT for `ravensorb`
   (`repo`, `write:packages`, `delete:packages`, `admin:org`): do not use it as a publish
   token where the workflow's own token works.
-- SSH to the production host (`svc.claude`): `CLAUDE_AD_USER` / `CLAUDE_AD_PASSWORD`, method in
+- SSH to the production host (`svc.agent`, renamed from `svc.claude` on 2026-11-28): `AGENT_AD_USER` / `AGENT_AD_PASSWORD`
+  (Infisical `/agents/infra`), method in
   `_bmad-output/implementation-artifacts/epic-015/execution-notes.md`.
